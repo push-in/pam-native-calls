@@ -1,6 +1,10 @@
 {
     "name": "pushinbr/pam-native-calls",
     "description": "System call surfaces for PAM Native: CallStyle incoming and ongoing notifications, lock-screen call UI, call actions and push-driven ringing.",
+    "homepage": "https://pamphp.com/native/plugin-catalog/",
+    "support": {
+        "docs": "https://pamphp.com/native/plugin-catalog/"
+    },
     "type": "pam-native-plugin",
     "keywords": ["pam-native", "calls", "callstyle", "callkit", "pushkit", "voip", "push", "android", "ios"],
     "license": "Apache-2.0",

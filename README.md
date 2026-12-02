@@ -26,7 +26,7 @@ pam composer require pushinbr/pam-native-calls
 pam doctor --fix
 ```
 
-The package is a PAM Native plugin (`extra.pam-native.plugin`). The build discovers it from Composer and generates the native integration; there is no `pam-native.json` entry to add. New to PAM? Create a project with `pam init my-app --template native` (see the [PAM Native overview](https://push-in.github.io/pam-docs/native/overview/)), then come back here.
+The package is a PAM Native plugin (`extra.pam-native.plugin`). The build discovers it from Composer and generates the native integration; there is no `pam-native.json` entry to add. New to PAM? Create a project with `pam init my-app --template native` (see the [PAM Native overview](https://pamphp.com/native/overview/)), then come back here.
 
 <a id="quick-example"></a>
 ## <picture><img src=".github/assets/icons/code.svg" width="22" height="22" alt=""></picture> Quick example
@@ -125,12 +125,12 @@ The PHP suite covers builders, validation and the action queue. The Android inst
 <a id="docs"></a>
 ## <picture><img src=".github/assets/icons/book.svg" width="22" height="22" alt=""></picture> Docs
 
-- [PAM Native overview](https://push-in.github.io/pam-docs/native/overview/)
-- [PAM introduction](https://push-in.github.io/pam-docs/introduction/)
+- [PAM Native overview](https://pamphp.com/native/overview/)
+- [PAM introduction](https://pamphp.com/introduction/)
 - [Guide](docs/guide.md): incoming and ongoing calls, actions, push ringing, VoIP token, readiness, WebRTC, the Zé Chat integration
 - [API reference](docs/api-reference.md)
 - [Install and platform notes](docs/platform-notes.md)
-- [Package docs](https://push-in.github.io/pam-docs/packages/native-calls/)
+- [Package docs](https://pamphp.com/native/plugin-catalog/)
 - [Example app](example/)
 - [Changelog](CHANGELOG.md)
 - [Report an issue](https://github.com/push-in/pam-native-calls/issues)
@@ -149,6 +149,6 @@ PAM runs PHP natively on servers, desktops and phones. This repository is one pi
 | --- | --- | --- | --- |
 | the runtime and CLI | native desktop apps in PHP | native Android and iOS apps in PHP | every official package and plugin |
 
-<sub>Docs: [push-in.github.io/pam-docs](https://push-in.github.io/pam-docs/introduction/) · [Issues](https://github.com/push-in/pam-native-calls/issues)</sub>
+<sub>Docs: [pamphp.com](https://pamphp.com/introduction/) · [Issues](https://github.com/push-in/pam-native-calls/issues)</sub>
 
 <p align="center"><sub><a href="LICENSE">Apache License 2.0</a> · Made in Brazil by Pushin</sub></p>
