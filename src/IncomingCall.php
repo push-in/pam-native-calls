@@ -72,7 +72,10 @@ final class IncomingCall
         return $copy;
     }
 
-    /** URL opened in the app on Accept/Open, routed by the core deep link handling. */
+    /**
+     * URL opened in the app on Accept/Open, routed by the core deep link
+     * handling. Use one of the app's URL schemes: iOS opens no other URL.
+     */
     public function deepLink(string $url): self
     {
         $copy = clone $this;
