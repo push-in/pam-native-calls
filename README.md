@@ -102,6 +102,7 @@ Media (WebRTC) and signalling stay in your app; see [`pushinbr/pam-native-webrtc
 - **iOS app killed after a VoIP push:** every VoIP push must report a call. The plugin already reports and ends unmatched pushes; do not send VoIP pushes for anything else.
 - **No CallKit in mainland China:** `readiness()` reports `fullScreenIntentAllowed = false`; use regular notifications there.
 - **Actions arrive late:** actions taken while PHP was suspended are delivered when the runtime resumes and a listener is registered. Register `Calls::onAction()` at boot, not on a call screen.
+- **The deep link does not open on iOS:** on Accept, iOS opens `deepLink` only when it uses one of the app's URL schemes (`CFBundleURLTypes`), such as `myapp://call/123`. `https:` links, `tel:` and other apps' schemes are not opened, so a link taken from a push payload cannot send the user out of the app. The `Accept` action still carries `deepLink`, so PHP can route it. Android always delivers the link to the app's own launch activity.
 - **iOS validation:** the iOS implementation mirrors the Android test suite (`ios/Tests/CallsTests.swift`) but has not been validated on a device yet.
 
 <a id="compatibility"></a>
@@ -118,9 +119,21 @@ Media (WebRTC) and signalling stay in your app; see [`pushinbr/pam-native-webrtc
 ```bash
 pam tests/run.php
 cd android && ../../pam-native/android/gradlew -p . connectedDebugAndroidTest
+
+# JVM unit tests (android/src/test) and lint, through the PAM Native plugin harness
+composer update
+vendor/bin/pam-native plugin:harness .
+vendor/pushinbr/pam-native/android/gradlew -p .pam-native/harness/android harnessAssemble harnessTest harnessLint
 ```
 
-The PHP suite covers builders, validation and the action queue. The Android instrumented suite verifies CallStyle incoming/ongoing notifications, the full-screen intent and ringtone channel, Decline/Timeout/Accept/HangUp flows, the lock-screen UI, the foreground service, push mapping (show and end) and the persistent action queue. `ios/Tests/CallsTests.swift` mirrors it with XCTest.
+The PHP suite covers builders, validation and the action queue. The Android instrumented suite verifies CallStyle incoming/ongoing notifications, the full-screen intent and ringtone channel, Decline/Timeout/Accept/HangUp flows, the lock-screen UI, the foreground service, push mapping (show and end) and the persistent action queue. `ios/Tests/CallsTests.swift` mirrors it with XCTest. The JVM tests check that a deep link only reaches the app's own launch activity; `ios/Tests/CallDeepLinkTests.swift` checks the iOS deep link rule, which needs only Foundation and also runs on Linux.
+
+<a id="evaluated-packages"></a>
+## <picture><img src=".github/assets/icons/book.svg" width="22" height="22" alt=""></picture> Evaluated packages
+
+| Package | Version and date | License | Used? |
+| --- | --- | --- | --- |
+| [`org.mockito:mockito-core`](https://github.com/mockito/mockito) | 5.25.0, 2026-11-26 (Maven Central) | MIT | **Yes, tests only** (`android/harness.gradle.kts`, which application builds never read). It is the standard mocking library for JVM tests, maintained, and has no known advisories. It lets `CallControllerLaunchTest` check the intent that `launchApp()` starts without an emulator. Robolectric was the alternative; it is far heavier for one test |
 
 <a id="docs"></a>
 ## <picture><img src=".github/assets/icons/book.svg" width="22" height="22" alt=""></picture> Docs

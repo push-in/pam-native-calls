@@ -37,7 +37,7 @@ All classes live in `Pam\Native\Calls`.
 | `video(bool $video = true)` | Video call (icon, CallKit `hasVideo`, foreground service type). |
 | `timeout(int $seconds)` | 5–300 seconds, default 45. Then a `Timeout` action. |
 | `subtitle(string $subtitle)` | ≤ 256 characters. |
-| `deepLink(string $url)` | ≤ 2048 characters. Opened on Accept/Open and routed by the core deep-link handling. |
+| `deepLink(string $url)` | ≤ 2048 characters. Opened in the app on Accept/Open and routed by the core deep-link handling. Must use one of the app's URL schemes (for example `myapp://call/123`): iOS does not open other URLs (`https:`, `tel:`, another app's scheme), and Android always delivers the link to the app's own launch activity. The action carries `deepLink` either way. |
 | `labels(string $accept, string $decline)` | ≤ 64 characters each. |
 | `declineEndpoint(string $url, string $token = '')` | Decline natively: `POST $url` with `{"call_id", "action": "decline"}` and `Authorization: Bearer $token`, PHP suspended or not. `http(s)` URL ≤ 2048. |
 | `data(array $data)` | String-keyed scalar map, returned in every `CallAction`. |
@@ -63,7 +63,7 @@ fall back to the values of the incoming call with the same id.
 | `caller(string $nameField, ?string $avatarField = null)` | Name field (default `caller_name`) and optional avatar field. |
 | `video(string $field, string\|int ...$values)` | Video when the field equals one of the values (`1`, `true`, `video` when none given). |
 | `endedWhen(string $field, string\|int ...$values)` | Clears the call when the field equals one of the values (at least one). |
-| `subtitle(string $field)`, `deepLink(string $field)` | Optional fields. |
+| `subtitle(string $field)`, `deepLink(string $field)` | Optional fields. The deep link follows the `IncomingCall::deepLink()` rule: iOS opens it only on one of the app's URL schemes. |
 | `timeout(int $seconds)` | 5–300, default 45. |
 | `labels(string $accept, string $decline)` | Button labels. |
 | `declineEndpoint(string $urlField, ?string $tokenField = null)` | Push fields with the decline URL and a short-lived bearer token; Decline posts there natively. |

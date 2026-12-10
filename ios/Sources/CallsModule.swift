@@ -591,7 +591,7 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
         }
         cancelTimeout(call.id)
         record(Self.kindAccept, callId: call.id, call: call)
-        if !call.deepLink.isEmpty, let url = URL(string: call.deepLink) {
+        if let url = CallDeepLink.url(call.deepLink, schemes: CallDeepLink.appSchemes(Bundle.main.infoDictionary)) {
             DispatchQueue.main.async { UIApplication.shared.open(url) }
         }
         action.fulfill()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 - 2026-12-10
+
+- Security: on iOS, accepting a call opens its deep link only when the link uses one of the app's own URL schemes (`CFBundleURLTypes`, the host's diagnostics scheme excluded), as Android always did by starting the app's own launch activity. Before, any URL was handed to the system: an `https:` link from a push payload opened Safari, and `tel:`, `sms:`, `facetime:` or another app's scheme opened that app right after the user tapped Accept. Other links are not opened; the Accept action still reaches PHP with `deepLink`.
+
 ## 0.2.4 - 2026-11-18
 
 - Fixed: accepting from the lock screen no longer drops the app behind the keyguard when the app clears the ringing UI before showOngoing (30 s grace; other calls ending never release the accepted one).
