@@ -12,7 +12,7 @@ import UserNotifications
 public final class CallsModule: NativeModule, @unchecked Sendable {
     public init() {
         // Modules are created while the app launches, which is when PushKit
-        // must be registered so VoIP pushes wake the process.
+        // must be registered so VoIP pushes wake the process (voipPush option).
         DispatchQueue.main.async { CallKitCenter.shared.start() }
     }
 
@@ -426,9 +426,14 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
     private var tokenWaiters: [ModuleCompletion] = []
     private var token: String? = UserDefaults.standard.string(forKey: "dev.pam.calls.voipToken")
 
+    /// The app's `plugins.calls.voipPush` option. PushKit without the `voip`
+    /// background mode never delivers a push, so it is not registered.
+    static let voipPush = (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String])?
+        .contains("voip") == true
+
     func start() {
         _ = provider
-        guard registry == nil else { return }
+        guard Self.voipPush, registry == nil else { return }
         let registry = PKPushRegistry(queue: .main)
         registry.delegate = self
         registry.desiredPushTypes = [.voIP]
@@ -635,6 +640,10 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
     // MARK: PushKit
 
     func voipToken(_ completion: @escaping ModuleCompletion) {
+        guard Self.voipPush else {
+            succeed(completion, ["token": .text(""), "provider": .integer(3)])
+            return
+        }
         lock.lock()
         if let token {
             lock.unlock()

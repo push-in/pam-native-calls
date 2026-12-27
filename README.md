@@ -58,7 +58,7 @@ Incoming calls, actions, ongoing calls, ringing from push, the iOS VoIP token, r
 | --- | --- | --- |
 | Android | API 24+ | `Notification.CallStyle` on API 31+, full-screen intent, `camera\|microphone` foreground service |
 | iOS | 15.0+ | CallKit, PushKit, AVFoundation; not validated on a device yet |
-| PAM Native | 1.53.1 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
+| PAM Native | 1.57.0 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
 
 <a id="requirements"></a>
 ## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> Permissions and requirements
@@ -66,11 +66,11 @@ Incoming calls, actions, ongoing calls, ringing from push, the iOS VoIP token, r
 | Platform | Declared by the plugin |
 | --- | --- |
 | Android | `POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CAMERA`, `FOREGROUND_SERVICE_MICROPHONE`, `CAMERA`, `RECORD_AUDIO`, `VIBRATE`, `WAKE_LOCK`, `INTERNET` |
-| iOS | `UIBackgroundModes`: `voip`, `audio`, `remote-notification`; entitlement `aps-environment` |
+| iOS | `UIBackgroundModes`: `audio`, `remote-notification`, plus `voip` with the `voipPush` option; entitlement `aps-environment` |
 
 - Request `CAMERA` and `RECORD_AUDIO` at runtime before `Calls::ongoing()->show()`.
 - `USE_FULL_SCREEN_INTENT`: Android 14+ grants it only to calling/alarm apps, and it must be declared in the Play Console as a calling app permission.
-- Push-driven ringing on Android uses **FCM data messages** from the PAM Native core push stack (`google-services.json` and `PushNotifications` registered); send them **data-only, high-priority**. On iOS, send APNs **VoIP** pushes (`apns-push-type: voip`, topic `<bundle id>.voip`) to the token from `Calls::voipToken()`.
+- Push-driven ringing on Android uses **FCM data messages** from the PAM Native core push stack (`google-services.json` and `PushNotifications` registered); send them **data-only, high-priority**. On iOS, send APNs **VoIP** pushes (`apns-push-type: voip`, topic `<bundle id>.voip`) to the token from `Calls::voipToken()` and set `"plugins": {"calls": {"voipPush": true}}` in `pam-native.json`. Leave the option out if your server sends no VoIP pushes: App Review rejects an app that declares `voip` without using it (guideline 2.5.4).
 - Camera and microphone usage strings on iOS come from the package that captures media (`pam-native-webrtc` or `pam-native-media`).
 
 Full notes (receivers, services, notification channels, provisioning): [docs/platform-notes.md](docs/platform-notes.md).
