@@ -13,6 +13,7 @@
         "pushinbr/pam-native": "^1.53.1"
     },
     "require-dev": {
+        "pushinbr/pam-native-plugin-kit": "^0.6",
         "pushinbr/pam-native-testing": "^0.2.1"
     },
     "autoload": {
