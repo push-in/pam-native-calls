@@ -167,6 +167,23 @@ $test('ios surfaces use CallKit and PushKit VoIP', static function () use ($chec
     $check(str_contains($source, 'desiredPushTypes = [.voIP]') && str_contains($source, 'reportAndEnd'), 'PushKit');
 });
 
+$test('the voip background mode and PushKit are an option, off by default', static function () use ($check): void {
+    $root = dirname(__DIR__);
+    $plugin = json_decode((string) file_get_contents($root.'/pam-native.plugin.json'), true, flags: JSON_THROW_ON_ERROR);
+    $modes = static function (string $path) use ($root): array {
+        preg_match_all('#<string>([^<]+)</string>#', (string) file_get_contents($root.'/'.$path), $found);
+
+        return $found[1];
+    };
+    $option = $plugin['options']['flags']['voipPush'] ?? null;
+    $check(($plugin['options']['configKey'] ?? null) === 'calls' && is_array($option) && !isset($option['android']), 'plugins.calls.voipPush, iOS only');
+    $check($modes($plugin['ios']['infoPlist']) === ['audio', 'remote-notification'], 'no app declares voip unless it asks');
+    $check($modes($option['ios']['infoPlist']) === ['voip'], 'the option adds only voip');
+    $check(version_compare($plugin['pamNative']['minimum'], '1.57.0', '>='), 'plugin options need PAM Native 1.57.0');
+    $source = (string) file_get_contents($root.'/ios/Sources/CallsModule.swift');
+    $check(str_contains($source, 'guard Self.voipPush, registry == nil') && substr_count($source, 'guard Self.voipPush') === 2, 'PushKit and voipToken follow the option');
+});
+
 $test('android surfaces use CallStyle, full-screen intents and a camera|microphone service', static function () use ($check): void {
     $root = dirname(__DIR__).'/android/src/main';
     $notifier = (string) file_get_contents($root.'/kotlin/dev/pam/calls/CallNotifier.kt');

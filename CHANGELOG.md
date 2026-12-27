@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-27
+
+### Changed
+
+- iOS: `UIBackgroundModes` `voip` and the PushKit registration are the `voipPush` option, off by
+  default. Every app with the plugin declared `voip`, and App Review rejects apps that declare it
+  without VoIP pushes (guideline 2.5.4). CallKit, `audio` and Android do not change. Requires
+  PAM Native 1.57.0 or later (plugin options).
+
+### Upgrading
+
+An app whose server sends APNs VoIP pushes to `Calls::voipToken()` adds the option to its
+`pam-native.json`; without it `voipToken()` answers `null` on iOS:
+
+```json
+{"plugins": {"calls": {"voipPush": true}}}
+```
 
 ### Documentation
 

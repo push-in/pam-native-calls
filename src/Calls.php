@@ -102,7 +102,8 @@ final class Calls
 
     /**
      * iOS PushKit VoIP token (hex) for your call-push server, or null on
-     * Android (ring from FCM data pushes with fromPush()) and before iOS issued one.
+     * Android (ring from FCM data pushes with fromPush()) and in an iOS app
+     * without the `plugins.calls.voipPush` option. Waits for iOS to issue one.
      *
      * @param Closure(?string): void $done
      */

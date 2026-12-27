@@ -174,8 +174,14 @@ Calls::voipToken(function (?string $token): void {
 });
 ```
 
-`null` on Android (ring from FCM data pushes) and until iOS has issued a token
-(the callback waits for PushKit when the token is not known yet).
+Needs the `voipPush` option in `pam-native.json`:
+
+```json
+{"plugins": {"calls": {"voipPush": true}}}
+```
+
+`null` on Android (ring from FCM data pushes) and in an iOS app without the
+option. With it, the callback waits for PushKit when the token is not known yet.
 
 ## Readiness
 

@@ -3,7 +3,7 @@
     "version": 1,
     "protocol": 1,
     "pamNative": {
-        "minimum": "1.53.1",
+        "minimum": "1.57.0",
         "maximumExclusive": "2.0.0"
     },
     "capabilities": {
@@ -51,6 +51,17 @@
         ],
         "entitlements": "ios/Calls.entitlements",
         "infoPlist": "ios/Info.plist"
+    },
+    "options": {
+        "configKey": "calls",
+        "flags": {
+            "voipPush": {
+                "description": "UIBackgroundModes voip and PushKit: the server sends APNs VoIP pushes that ring the iPhone.",
+                "ios": {
+                    "infoPlist": "ios/voipPush/Info.plist"
+                }
+            }
+        }
     },
     "idl": "pam-native.idl.json",
     "modules": [

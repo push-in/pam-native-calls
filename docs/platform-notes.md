@@ -58,7 +58,8 @@ held in landscape.
 
 The plugin merges into the generated Xcode project:
 
-- `UIBackgroundModes`: `voip`, `audio`, `remote-notification` (`ios/Info.plist`);
+- `UIBackgroundModes`: `audio`, `remote-notification` (`ios/Info.plist`), and `voip`
+  only with `plugins.calls.voipPush: true` (`ios/voipPush/Info.plist`);
 - `aps-environment` = `development` (`ios/Calls.entitlements`); your provisioning
   profile must include Push Notifications, and distribution exports use the
   profile's `production` value;
@@ -68,7 +69,7 @@ Camera and microphone usage strings are not declared here; they come from the
 package that captures media (`pam-native-webrtc` or `pam-native-media` declare
 `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`).
 
-`CallsModule` registers PushKit when the app launches. Send iOS call pushes
+With `voipPush`, `CallsModule` registers PushKit when the app launches. Send iOS call pushes
 through APNs **VoIP** (`apns-push-type: voip`, topic `<bundle id>.voip`) to the
 token from [`Calls::voipToken()`](guide.md#ios-voip-token). The push's top-level keys
 (everything except `aps`) are the data your [`PushCallMapping`](guide.md#ringing-from-push-while-php-is-suspended)
