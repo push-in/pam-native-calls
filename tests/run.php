@@ -294,6 +294,14 @@ $test('iOS tells the app about the system mute button before confirming it', sta
     $check(preg_match('/func providerDidReset.*?pamCallAudioDeactivated.*?\n    \}/s', $source) === 1, 'a reset lets the audio session go');
 });
 
+$test('iOS announces the answer before the app hears about it, and takes it back when the call ends first', static function () use ($check): void {
+    $source = (string) file_get_contents(dirname(__DIR__).'/ios/Sources/CallsModule.swift');
+    $check(preg_match('/perform action: CXAnswerCallAction\) \{(.*?)\n    \}/s', $source, $body) === 1, 'the action has a handler');
+    $posted = strpos($body[1], 'post(name: .pamCallAnswering, object: NSNumber(value: true))');
+    $check($posted !== false && $posted < strpos($body[1], 'record(Self.kindAccept'), 'announced first');
+    $check(substr_count($source, 'stopAnswering(') === 4, 'the app, the system screen and a reset take it back');
+});
+
 $failed = 0;
 foreach ($tests as $name => $body) {
     try {
