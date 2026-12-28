@@ -417,9 +417,16 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
         }
         let provider = CXProvider(configuration: configuration)
         provider.setDelegate(self, queue: nil)
+        muteObserver = NotificationCenter.default.addObserver(forName: .pamCallSetMuted, object: nil, queue: .main) { [weak self] note in
+            guard let muted = (note.object as? NSNumber)?.boolValue else { return }
+            self?.showMuted(muted)
+        }
         return provider
     }()
     private var registry: PKPushRegistry?
+    private var muteObserver: NSObjectProtocol?
+    /// Answered, and CallKit has not activated the audio session for it yet.
+    private var answering: UUID?
     private var timeouts: [String: DispatchWorkItem] = [:]
     private let lock = NSLock()
     private var waiter: ModuleCompletion?
@@ -507,6 +514,22 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
         if controller.callObserver.calls.contains(where: { $0.uuid == uuid && !$0.hasEnded }) {
             provider.reportCall(with: uuid, endedAt: Date(), reason: .remoteEnded)
         }
+        // After CallKit knows: the audio does not reopen in a call that is over.
+        stopAnswering(uuid)
+    }
+
+    /// The call ended before CallKit activated its audio: nobody waits for the session any more.
+    private func stopAnswering(_ uuid: UUID?) {
+        guard answering != nil, uuid == nil || uuid == answering else { return }
+        answering = nil
+        NotificationCenter.default.post(name: .pamCallAnswering, object: NSNumber(value: false))
+    }
+
+    /// The app muted or unmuted by itself: the system call screen shows the same.
+    private func showMuted(_ muted: Bool) {
+        for call in controller.callObserver.calls where !call.hasEnded && call.hasConnected {
+            controller.request(CXTransaction(action: CXSetMutedCallAction(call: call.uuid, muted: muted))) { _ in }
+        }
     }
 
     func endAll() {
@@ -582,6 +605,9 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
 
     func providerDidReset(_ provider: CXProvider) {
         store.all().forEach { cancelTimeout($0.id); store.remove($0.id) }
+        stopAnswering(nil)
+        // No call is left and CallKit sends nothing else: whoever follows the session lets it go.
+        NotificationCenter.default.post(name: .pamCallAudioDeactivated, object: AVAudioSession.sharedInstance())
     }
 
     func provider(_ provider: CXProvider, perform action: CXAnswerCallAction) {
@@ -590,6 +616,9 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
             return
         }
         cancelTimeout(call.id)
+        // Before the app hears about it: whatever opens audio now waits for didActivate.
+        answering = action.callUUID
+        NotificationCenter.default.post(name: .pamCallAnswering, object: NSNumber(value: true))
         record(Self.kindAccept, callId: call.id, call: call)
         if let url = CallDeepLink.url(call.deepLink, schemes: CallDeepLink.appSchemes(Bundle.main.infoDictionary)) {
             DispatchQueue.main.async { UIApplication.shared.open(url) }
@@ -598,6 +627,7 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
     }
 
     func provider(_ provider: CXProvider, perform action: CXEndCallAction) {
+        stopAnswering(action.callUUID)
         guard let call = store.call(for: action.callUUID) else {
             action.fulfill()
             return
@@ -621,10 +651,13 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
     }
 
     func provider(_ provider: CXProvider, perform action: CXSetMutedCallAction) {
+        // Posted before fulfilling: the screen never shows a mute that did not happen.
+        NotificationCenter.default.post(name: .pamCallMuted, object: NSNumber(value: action.isMuted))
         action.fulfill()
     }
 
     func provider(_ provider: CXProvider, didActivate audioSession: AVAudioSession) {
+        answering = nil
         NotificationCenter.default.post(name: .pamCallAudioActivated, object: audioSession)
     }
 
@@ -765,8 +798,15 @@ enum CallDecline {
 }
 
 public extension Notification.Name {
+    /// The person answered (true): the audio session is coming and must not be activated by the app.
+    /// False when the call ended before CallKit activated it.
+    static let pamCallAnswering = Notification.Name("dev.pam.calls.answering")
     /// CallKit activated the call audio session (start WebRTC audio here).
     static let pamCallAudioActivated = Notification.Name("dev.pam.calls.audioActivated")
     /// CallKit deactivated the call audio session.
     static let pamCallAudioDeactivated = Notification.Name("dev.pam.calls.audioDeactivated")
+    /// The mute button of the system call screen; the object is the new state (NSNumber).
+    static let pamCallMuted = Notification.Name("dev.pam.calls.muted")
+    /// Post it, with an NSNumber, to show the state of the app's own mute button on the system call screen.
+    static let pamCallSetMuted = Notification.Name("dev.pam.calls.setMuted")
 }
