@@ -461,8 +461,9 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
         update.supportsDTMF = false
         provider.reportNewIncomingCall(with: CallInfo.uuid(for: call.id), update: update) { error in
             DispatchQueue.main.async {
-                if error != nil {
-                    self.store.remove(call.id)
+                if let error {
+                    // Told twice (push and socket): it is already on screen and must stay answerable.
+                    if (error as? CXErrorCodeIncomingCallError)?.code != .callUUIDAlreadyExists { self.store.remove(call.id) }
                 } else {
                     self.scheduleTimeout(call)
                 }
