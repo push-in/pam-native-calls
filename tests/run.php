@@ -285,6 +285,15 @@ $test('android strings are translated for every shipped locale', static function
     }
 });
 
+$test('iOS tells the app about the system mute button before confirming it', static function () use ($check): void {
+    $source = (string) file_get_contents(dirname(__DIR__).'/ios/Sources/CallsModule.swift');
+    $check(preg_match('/perform action: CXSetMutedCallAction\) \{(.*?)\n    \}/s', $source, $body) === 1, 'the action has a handler');
+    $posted = strpos($body[1], 'post(name: .pamCallMuted, object: NSNumber(value: action.isMuted))');
+    $check($posted !== false && $posted < strpos($body[1], 'action.fulfill()'), 'posted, then fulfilled');
+    $check(str_contains($source, 'forName: .pamCallSetMuted'), "the app's own button reaches the system screen");
+    $check(preg_match('/func providerDidReset.*?pamCallAudioDeactivated.*?\n    \}/s', $source) === 1, 'a reset lets the audio session go');
+});
+
 $failed = 0;
 foreach ($tests as $name => $body) {
     try {

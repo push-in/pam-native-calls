@@ -417,9 +417,14 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
         }
         let provider = CXProvider(configuration: configuration)
         provider.setDelegate(self, queue: nil)
+        muteObserver = NotificationCenter.default.addObserver(forName: .pamCallSetMuted, object: nil, queue: .main) { [weak self] note in
+            guard let muted = (note.object as? NSNumber)?.boolValue else { return }
+            self?.showMuted(muted)
+        }
         return provider
     }()
     private var registry: PKPushRegistry?
+    private var muteObserver: NSObjectProtocol?
     private var timeouts: [String: DispatchWorkItem] = [:]
     private let lock = NSLock()
     private var waiter: ModuleCompletion?
@@ -509,6 +514,13 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
         }
     }
 
+    /// The app muted or unmuted by itself: the system call screen shows the same.
+    private func showMuted(_ muted: Bool) {
+        for call in controller.callObserver.calls where !call.hasEnded && call.hasConnected {
+            controller.request(CXTransaction(action: CXSetMutedCallAction(call: call.uuid, muted: muted))) { _ in }
+        }
+    }
+
     func endAll() {
         store.all().forEach { end($0.id) }
         for call in controller.callObserver.calls where !call.hasEnded {
@@ -582,6 +594,8 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
 
     func providerDidReset(_ provider: CXProvider) {
         store.all().forEach { cancelTimeout($0.id); store.remove($0.id) }
+        // No call is left and CallKit sends nothing else: whoever follows the session lets it go.
+        NotificationCenter.default.post(name: .pamCallAudioDeactivated, object: AVAudioSession.sharedInstance())
     }
 
     func provider(_ provider: CXProvider, perform action: CXAnswerCallAction) {
@@ -621,6 +635,8 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
     }
 
     func provider(_ provider: CXProvider, perform action: CXSetMutedCallAction) {
+        // Posted before fulfilling: the screen never shows a mute that did not happen.
+        NotificationCenter.default.post(name: .pamCallMuted, object: NSNumber(value: action.isMuted))
         action.fulfill()
     }
 
@@ -769,4 +785,8 @@ public extension Notification.Name {
     static let pamCallAudioActivated = Notification.Name("dev.pam.calls.audioActivated")
     /// CallKit deactivated the call audio session.
     static let pamCallAudioDeactivated = Notification.Name("dev.pam.calls.audioDeactivated")
+    /// The mute button of the system call screen; the object is the new state (NSNumber).
+    static let pamCallMuted = Notification.Name("dev.pam.calls.muted")
+    /// Post it, with an NSNumber, to show the state of the app's own mute button on the system call screen.
+    static let pamCallSetMuted = Notification.Name("dev.pam.calls.setMuted")
 }
