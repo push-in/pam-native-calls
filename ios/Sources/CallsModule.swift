@@ -511,10 +511,11 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
         cancelTimeout(callId)
         let uuid = CallInfo.uuid(for: callId)
         store.remove(callId)
-        stopAnswering(uuid)
         if controller.callObserver.calls.contains(where: { $0.uuid == uuid && !$0.hasEnded }) {
             provider.reportCall(with: uuid, endedAt: Date(), reason: .remoteEnded)
         }
+        // After CallKit knows: the audio does not reopen in a call that is over.
+        stopAnswering(uuid)
     }
 
     /// The call ended before CallKit activated its audio: nobody waits for the session any more.
