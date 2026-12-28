@@ -2,7 +2,7 @@
 
 ## 0.2.7 - 2026-12-28
 
-- Fixed: iOS: an incoming call told twice (a push and the app's own socket, or a repeated push) could not be answered. CallKit refuses the second report because the call is already on screen, and the plugin forgot the call then: Accept failed and the call was lost. It now keeps the call and its original timeout.
+- Fixed: iOS: an incoming call told twice (a push and the app's own socket, or a repeated push) could not be answered. CallKit refuses the second report because the call is already on screen, and the plugin forgot the call then: Accept failed and the call was lost. It now keeps the call as it was first told, with its original timeout, and reports success.
 
 ## 0.2.6 - 2026-12-28
 

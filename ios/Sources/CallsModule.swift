@@ -450,6 +450,7 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
             completion?(nil)
             return
         }
+        let first = store.get(call.id)
         store.put(call)
         let update = CXCallUpdate()
         update.remoteHandle = CXHandle(type: .generic, value: call.name.isEmpty ? call.id : call.name)
@@ -461,9 +462,14 @@ final class CallKitCenter: NSObject, CXProviderDelegate, PKPushRegistryDelegate,
         update.supportsDTMF = false
         provider.reportNewIncomingCall(with: CallInfo.uuid(for: call.id), update: update) { error in
             DispatchQueue.main.async {
-                if let error {
-                    // Told twice (push and socket): it is already on screen and must stay answerable.
-                    if (error as? CXErrorCodeIncomingCallError)?.code != .callUUIDAlreadyExists { self.store.remove(call.id) }
+                if (error as? CXErrorCodeIncomingCallError)?.code == .callUUIDAlreadyExists {
+                    // Told twice (push and socket): it is on screen and stays answerable, as it was first told.
+                    if let first, self.store.get(call.id)?.ongoing == false { self.store.put(first) }
+                    completion?(nil)
+                    return
+                }
+                if error != nil {
+                    self.store.remove(call.id)
                 } else {
                     self.scheduleTimeout(call)
                 }
