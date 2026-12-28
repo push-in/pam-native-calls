@@ -58,7 +58,7 @@ Incoming calls, actions, ongoing calls, ringing from push, the iOS VoIP token, r
 | --- | --- | --- |
 | Android | API 24+ | `Notification.CallStyle` on API 31+, full-screen intent, `camera\|microphone` foreground service |
 | iOS | 15.0+ | CallKit, PushKit, AVFoundation; not validated on a device yet |
-| PAM Native | 1.0.35 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
+| PAM Native | 1.53.1 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
 
 <a id="requirements"></a>
 ## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> Permissions and requirements
