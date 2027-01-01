@@ -3,7 +3,7 @@ import XCTest
 @testable import PamPlugin0PushinbrPamNativeCalls
 
 /// The deep link rule of an accepted call. Foundation only: it also runs on
-/// Linux (see the pull request of push-in/pam-team#450 for the command).
+/// Linux.
 final class CallDeepLinkTests: XCTestCase {
     private let info: [String: Any] = [
         "CFBundleURLTypes": [
